@@ -10,6 +10,15 @@ from .models import Estanque, Usuario
 
 
 class DemoSQLiteTests(TestCase):
+    def test_demo_accepts_passwords_related_to_account_names(self):
+        config = {'DEMO_ADMIN_PASSWORD': 'demo' + 'administrador',
+                  'DEMO_TRABAJADOR_PASSWORD': 'demo' + 'trabajador'}
+        with patch.dict(os.environ, config):
+            call_command('preparar_demo_publica', actualizar_claves=True, stdout=StringIO())
+        for username, key in [('admin', 'DEMO_ADMIN_PASSWORD'),
+                              ('trabajador', 'DEMO_TRABAJADOR_PASSWORD')]:
+            self.assertTrue(Usuario.objects.get(username=username).check_password(config[key]))
+
     def test_replaces_fixture_passwords_without_resetting_data(self):
         user = Usuario.objects.create_user(username='admin', password='FundoDemo2026!', rol='administrador')
         config = {'DEMO_ADMIN_PASSWORD': 'Montes-del-sur_971!', 'DEMO_TRABAJADOR_PASSWORD': 'Cosecha-lago_842!'}

@@ -34,7 +34,9 @@ class Command(BaseCommand):
             if len(password) < 12 or password in {x[3] for x in cuentas}:
                 raise CommandError(f'{env} debe tener una contraseña nueva de al menos 12 caracteres.')
             try:
-                validate_password(password, usuario)
+                # Las cuentas de presentación admiten claves relacionadas con
+                # su nombre. La política general de cambio de contraseña sigue igual.
+                validate_password(password)
             except ValidationError as exc:
                 raise CommandError(f'{env}: elige una contraseña más robusta.') from exc
             if not existente or not usuario.check_password(password):
