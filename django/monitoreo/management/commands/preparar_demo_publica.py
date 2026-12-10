@@ -1,5 +1,6 @@
 """Crea datos de presentación independientes, sin contraseñas de ejemplo."""
 import os
+import re
 from decimal import Decimal
 
 from django.contrib.auth.password_validation import validate_password
@@ -7,7 +8,8 @@ from django.core.exceptions import ValidationError
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
-from monitoreo.models import Estanque, Medicion, Usuario
+from monitoreo.api_agua import hash_token
+from monitoreo.models import DispositivoAgua, Estanque, Medicion, Usuario
 
 
 class Command(BaseCommand):
@@ -19,6 +21,9 @@ class Command(BaseCommand):
 
     @transaction.atomic
     def handle(self, *args, **options):
+        token_esp32 = os.environ.get('ESP32_TOKEN', '').strip()
+        if token_esp32 and not re.fullmatch(r'[A-Za-z0-9_-]{43}', token_esp32):
+            raise CommandError('ESP32_TOKEN debe contener los 43 caracteres del token generado.')
         cuentas = [
             ('admin', Usuario.Rol.ADMINISTRADOR, 'DEMO_ADMIN_PASSWORD', 'FundoDemo2026!'),
             ('trabajador', Usuario.Rol.TRABAJADOR, 'DEMO_TRABAJADOR_PASSWORD', 'CampoDemo2026!'),
@@ -49,4 +54,12 @@ class Command(BaseCommand):
                 tipo=tipo, defaults={'nombre': nombre, 'capacidad_litros': Decimal(capacidad), 'umbral_pct': 30})
             if not estanque.mediciones.exists():
                 Medicion.objects.create(estanque=estanque, volumen_litros=volumen, simulada=True)
+        if token_esp32:
+            DispositivoAgua.objects.update_or_create(codigo='agua-esp32', defaults={
+                'estanque': Estanque.objects.get(tipo='agua'),
+                'token_hash': hash_token(token_esp32),
+                'activo': True,
+                'simulador': False,
+            })
+            self.stdout.write('Dispositivo agua-esp32 registrado para lecturas reales.')
         self.stdout.write('Base de presentación preparada.')

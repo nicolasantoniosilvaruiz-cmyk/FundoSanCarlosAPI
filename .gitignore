@@ -4,6 +4,7 @@
 **/db.sqlite3*
 **/.env*
 **/.django-secret
+**/.esp32-render-token
 **/.push-vapid.pem
 **/.tmp/
 **/staticfiles/
