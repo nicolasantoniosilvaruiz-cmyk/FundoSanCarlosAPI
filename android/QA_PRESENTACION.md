@@ -6,8 +6,8 @@
 - URL HTTPS de Render incluida por defecto. Una sesión de otro servidor se limpia al actualizar y se solicita iniciar sesión.
 - API pública comprobada: salud, inicio de sesión de administrador, panel y cierre de sesión respondieron HTTP 200. El panel informó agua al 100 % con lectura real (`simulada: false`) durante la comprobación.
 - Se conserva la consulta del panel cada 2 segundos mientras está visible. El tiempo de red se suma al intervalo.
-- Pendiente: instalación en teléfono, comparación visual con la web y prueba usando datos móviles. No había un teléfono conectado por ADB durante la verificación.
-- Pendiente: configurar Firebase en Render y verificar la notificación con pantalla bloqueada.
+- En la compilación automatizada no había un teléfono conectado por ADB. Posteriormente, el usuario confirmó las lecturas en el teléfono y la notificación con sonido con pantalla bloqueada; también confirmó el funcionamiento después de migrar a PostgreSQL. Estas comprobaciones manuales se atribuyen al usuario.
+- La comprobación específica del cambio entre Wi-Fi y datos móviles requiere su propia evidencia; no se deduce únicamente de que el teléfono muestre datos.
 
 ## Verificación histórica de la versión 1.1
 
@@ -24,4 +24,4 @@
 
 APK de prueba **SanCarlos-1.1-debug.apk**. SHA-256 `FAE5B37B21F2EBAD6BA5475409585E80EA1FA31C5E1EC6A701580BAB566CFD97`.
 
-Para la prueba en Android, sigue **GUIA_PRESENTACION.md** en la carpeta de Django. El permiso inicial se verifica en Android 13 o posterior con una instalación nueva, o en un perfil de prueba sin una decisión de permiso previa. Comprueba que el inicio de sesión enmascara la contraseña, que los niveles coinciden con la web y que un trabajador no puede editar el umbral. Con Firebase configurado, cruza el umbral con el teléfono bloqueado y verifica que aparece el aviso de San Carlos.
+Para repetir la revisión actual en Android, sigue [README.md](README.md) y [LEEME_PROFESOR.txt](../LEEME_PROFESOR.txt). El permiso inicial se verifica en Android 13 o posterior con una instalación nueva, o en un perfil de prueba sin una decisión de permiso previa. Comprueba que el inicio de sesión enmascara la contraseña, que los niveles coinciden con la web y que un trabajador no puede editar el umbral. Con Firebase configurado, cruza el umbral con el teléfono bloqueado y verifica que aparece el aviso de San Carlos. La tabla de la versión 1.1 anterior conserva resultados históricos, no el estado actual del despliegue.

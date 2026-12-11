@@ -1,45 +1,49 @@
 # Fundo San Carlos para Android
 
-App nativa en Java, compatible con Android 8.0 o posterior. Comparte las cuentas y los datos de Django mediante la API. La base principal es `FundoSanCarlos/db.sqlite3`. El teléfono guarda la última respuesta en una SQLite propia para consulta sin conexión; las escrituras requieren que Django esté disponible.
+App nativa Java para Android 8.0 o posterior. Comparte cuentas y registros con la web mediante la API de Django. La base central desplegada es PostgreSQL; el teléfono utiliza una SQLite propia para consultar el último panel guardado sin conexión. Las escrituras requieren conexión con el servidor.
 
-## Conectar a Render con la versión 1.2
+## Versión 1.2 conectada a Render
 
-El servidor predeterminado es **https://fundosancarlosapi.onrender.com**. Abre el proyecto en Android Studio y usa **Run ▶** para actualizar la app instalada. No hay que escribir una IP, iniciar Django localmente ni ejecutar el túnel USB. Si había una sesión de otro servidor, la actualización solicita iniciar sesión nuevamente. Las cuentas y los datos corresponden al Django público en Render.
+El servidor predeterminado es **https://fundosancarlosapi.onrender.com**. Abre la carpeta `android` en Android Studio, utiliza el JDK integrado y prepara Android SDK 36.1 y Build-Tools 36.0.0. Selecciona el teléfono y usa **Run ▶** para compilar e instalar. El teléfono no necesita la IP del PC ni un túnel USB para acceder a Render.
 
-Mantén el receptor del ESP32 en el PC ejecutándose para enviar las mediciones a Render. Comprueba que el porcentaje coincide con la web; luego activa datos móviles en el teléfono para comprobar el acceso desde otra red. El panel consulta cada 2 segundos mientras está visible, más el tiempo de red. Las notificaciones requieren configurar Firebase también en Render.
+Una sesión que apuntaba a otro servidor se limpia al actualizar; inicia sesión con una cuenta del servidor elegido. Las lecturas del ESP32 llegan por el receptor del PC y se consultan en web y Android. El panel consulta cada 2 segundos mientras está visible, más el tiempo de red.
 
-`SAN_CARLOS_SERVER_URL` en `local.properties` o como propiedad de Gradle permite cambiar explícitamente el destino. Si ya existe esa propiedad, debe apuntar a Render. Los APK anteriores a 1.2 no incorporan este cambio.
+La propiedad `SAN_CARLOS_SERVER_URL` de Gradle o `local.properties` permite cambiar explícitamente el destino HTTPS al compilar. Los archivos particulares del SDK y Firebase están excluidos de Git. Los APK no se incluyen en el repositorio: compila la versión actual desde el código fuente.
 
-## Conexiones locales para desarrollo
+## Revisar la copia local del profesor
 
-Abre esta carpeta en Android Studio con el JDK integrado y el SDK Android 36.1. Selecciona tu teléfono y usa **Run ▶**. Para probar por USB sin recompilar, instala **SanCarlos-1.1-debug.apk**. El archivo anterior `SanCarlos-debug.apk` corresponde a la versión 1.0.
+El procedimiento completo está en [LEEME_PROFESOR.txt](../LEEME_PROFESOR.txt).
 
-- **Prueba por USB.** Con depuración USB autorizada, cierra el servidor anterior si ocupa el puerto 8000 y ejecuta **iniciar_demo_usb.bat**. Abre San Carlos e inicia sesión. La app de depuración usa el túnel USB por defecto cuando no tiene una URL integrada.
-- **Presentación sin cable.** Una vez alojado Django, agrega `SAN_CARLOS_SERVER_URL=https://tu-servidor.example` a **local.properties** y recompila. El teléfono solo pide las credenciales de Django.
-- **Respaldo LAN.** En la versión de depuración sin URL integrada, **Opciones de conexión** permite usar una dirección privada para pruebas. En **Cuenta → Volver a configurar conexión** puedes limpiar una sesión que todavía apunta a una dirección antigua.
+1. En `android/local.properties`, conserva `sdk.dir` y agrega `SAN_CARLOS_SERVER_URL=` con el valor vacío. Elimina cualquier propiedad global de Gradle que la anule.
+2. Sincroniza Gradle y compila una versión **debug** con Run. El valor vacío habilita **Opciones de conexión** en la pantalla de ingreso.
+3. Ejecuta `INICIAR_WEB.bat` desde la raíz del repositorio. Conecta el PC y el teléfono al mismo Wi-Fi.
+4. En Opciones de conexión escribe `http://IP-DEL-PC:8000`, usando la IPv4 que imprime el lanzador. Inicia sesión con las credenciales de la copia local.
+5. Si el servidor guardado anteriormente no está disponible, usa **Cuenta → Volver a configurar conexión**, disponible en esta compilación debug sin URL integrada.
 
-Para verificar los roles y el panel sin conexión, sigue el checklist de **GUIA_PRESENTACION.md** en la carpeta de Django.
-## Activar avisos nativos con el teléfono bloqueado
-
-**El panel funciona sin Firebase.** Para recibir notificaciones necesitas configurar Firebase una vez. El APK sin esa configuración muestra el panel y las alertas del servidor, pero no recibe avisos en segundo plano.
-
-1. En la [consola de Firebase](https://console.firebase.google.com/), crea o abre un proyecto. Registra una app Android con el identificador exacto **`cl.fundosancarlos.app`**.
-2. Descarga **`google-services.json`** y déjalo en **`FundoSanCarlosAndroid/app/google-services.json`**. Android Studio debe recompilar e instalar nuevamente. El proyecto lee esa configuración al compilar. [Guía oficial para Android](https://firebase.google.com/docs/android/setup).
-3. Para Django, configura una credencial de una cuenta de servicio del mismo proyecto con acceso a Firebase Cloud Messaging HTTP v1. El **JSON privado de la cuenta de servicio es otro archivo**. Guárdalo fuera del repositorio y de la carpeta de Android. No lo envíes por chat ni lo incluyas en el APK. [Autorización de FCM HTTP v1](https://firebase.google.com/docs/cloud-messaging/auth-server).
-4. En el PowerShell de **FundoSanCarlos**, detén Django con Ctrl+C y configura estas variables en **esa misma ventana**, con tu ID y la ruta real:
+Si el Wi-Fi impide comunicar equipos, cierra el Django anterior y ejecuta desde la raíz:
 
 ```powershell
-$env:FIREBASE_PROJECT_ID = "ID-REAL-DE-TU-PROYECTO"
-$env:GOOGLE_APPLICATION_CREDENTIALS = "C:\ruta\privada\cuenta-de-servicio.json"
-& "C:/Users/Merce/Documents/Codex/FundoSanCarlosAndroid/iniciar_demo_usb.bat"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\iniciar_revision.ps1 -Usb
 ```
 
-5. Abre **San Carlos** en un Android con servicios de Google Play e internet. En Android 13 o posterior, permite los avisos cuando el sistema lo pida al abrir la app por primera vez. Entra como administrador y verifica el estado en **Alertas**. Si Android ya bloqueó el aviso, el botón puede abrir directamente **los ajustes de notificaciones de San Carlos**. Al volver con el permiso activo, la app vincula el teléfono.
-6. Fija el umbral de agua en **30 %**. Desde el PC, guarda agua al **78 %** para cerrar cualquier alerta anterior. Bloquea la pantalla del teléfono. En el PC guarda agua al **25 %**. Espera un aviso **«Nivel bajo de agua»** de **San Carlos**. Una lectura al **20 %** no debe repetirlo y una al **85 %** debe resolver la alerta. El teléfono debe permitir avisos en la pantalla bloqueada.
-7. Si no llega, confirma que Django sigue funcionando y tiene internet, que el teléfono tiene conexión, que ambos JSON corresponden al mismo proyecto y que la app dice **Avisos activados en este teléfono**. Los mensajes que acepta FCM se cuentan en el historial de la API como `avisos_android`; esa aceptación no demuestra que Android lo mostró.
+Mantén un solo teléfono por USB con depuración autorizada y Platform-Tools instalado. En Android utiliza `http://127.0.0.1:8000`. Esta alternativa utiliza el auxiliar de revisión conservado; no requiere un iniciador USB separado.
 
-Para esta prueba de Android **no necesitas Cloudflare** si el teléfono usa el túnel por USB o el servidor ya tiene HTTPS. El envío Django → Firebase y la recepción en Android sí necesitan internet. El permiso de Chrome es independiente del permiso de esta aplicación.
+Para volver al servidor público, elimina la línea vacía `SAN_CARLOS_SERVER_URL=` o establece la URL de Render y recompila.
 
-## Alcance
+## Notificaciones con pantalla bloqueada
 
-La app consulta el mismo Django que la web: cuentas y roles, niveles de agua y petróleo, umbral e historial de alertas, retiros de petróleo y gestión de empleados según permisos. El receptor del PC envía las lecturas reales del ESP32 al mismo servidor. La identificación RFID y el control de una válvula física quedan fuera de esta demostración.
+El panel funciona sin Firebase. Para recibir avisos en una compilación nueva:
+
+1. Registra en Firebase la app con identificador `cl.fundosancarlos.app`. Descarga su `google-services.json` y colócalo en `android/app/google-services.json`. Recompila e instala. La configuración se lee durante la construcción.
+2. Configura Django con una cuenta de servicio del mismo proyecto autorizada para Firebase Cloud Messaging. Su archivo JSON privado es distinto del archivo Android.
+3. En Render, guarda ese JSON como archivo secreto, por ejemplo `firebase-admin.json`, y configura `FIREBASE_PROJECT_ID` y `GOOGLE_APPLICATION_CREDENTIALS=/etc/secrets/firebase-admin.json`. Para un Django local, configura las mismas variables con la ruta privada del PC antes de iniciar `INICIAR_WEB.bat`.
+4. Entra como administrador en Android y abre **Alertas**. Permite las notificaciones y comprueba **Avisos activados en este teléfono**. Si Android ya las bloqueó, el botón abre los ajustes de notificaciones de San Carlos.
+5. Con umbral al 30 %, comienza por encima del umbral, bloquea el teléfono y baja del 30 %. Una nueva lectura inferior no repite la alerta activa; recuperar el nivel permite una alerta futura.
+
+Se necesita internet en el servidor y en el teléfono, con servicios de Google Play disponibles. El permiso de San Carlos es independiente del permiso de Chrome. La aceptación de un mensaje por FCM no sustituye la comprobación de su recepción en el teléfono.
+
+Guías oficiales: [configurar Firebase en Android](https://firebase.google.com/docs/android/setup) y [autorizar FCM HTTP v1](https://firebase.google.com/docs/cloud-messaging/auth-server).
+
+## Alcance y verificación
+
+La app incluye roles, monitoreo, umbral e historial de alertas, retiros de petróleo, gestión de empleados e historial individual según permisos. La identificación RFID y el control de una válvula física quedan fuera de esta demostración. Consulta [QA_PRESENTACION.md](QA_PRESENTACION.md) y el [plan de pruebas](../django/VERIFICACION.md).
