@@ -1,4 +1,4 @@
-# Presentación temporal con SQLite. El disco de Render Free es efímero.
+# Servicio web con PostgreSQL creado por separado en Render.
 services:
   - type: web
     name: fundo-san-carlos
@@ -6,11 +6,11 @@ services:
     rootDir: django
     plan: free
     healthCheckPath: /salud/
-    buildCommand: pip install -r requirements-demo.txt && python manage.py collectstatic --noinput
-    startCommand: python manage.py migrate --noinput && python manage.py preparar_demo_publica --actualizar-claves && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 60
+    buildCommand: pip install -r requirements-hosted.txt && python manage.py collectstatic --noinput
+    startCommand: python manage.py migrate --noinput && python manage.py preparar_postgres && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 60
     envVars:
       - key: DJANGO_SETTINGS_MODULE
-        value: config.demo_sqlite
+        value: config.hosted
       - key: DJANGO_DEBUG
         value: "0"
       - key: DJANGO_SECRET_KEY
@@ -21,3 +21,7 @@ services:
         sync: false
       - key: DEMO_TRABAJADOR_PASSWORD
         sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: USUARIOS_RESPALDO
+        value: /etc/secrets/usuarios-render.json

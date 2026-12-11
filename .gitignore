@@ -5,6 +5,7 @@
 **/.env*
 **/.django-secret
 **/.esp32-render-token
+**/.migration-backups/
 **/.push-vapid.pem
 **/.tmp/
 **/staticfiles/

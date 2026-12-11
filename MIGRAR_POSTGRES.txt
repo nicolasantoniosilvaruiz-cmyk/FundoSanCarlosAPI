@@ -1,0 +1,50 @@
+MIGRACION DE LA PRESENTACION A POSTGRESQL EN RENDER
+
+Alcance: conservar los datos de las dos cuentas admin y trabajador exportadas
+de la API publica. La API no exporta hashes ni permisos de administracion tecnica.
+Las claves iniciales se toman de DEMO_ADMIN_PASSWORD y DEMO_TRABAJADOR_PASSWORD,
+ya verificadas en el servidor de origen. No se trasladan sesiones, mediciones,
+movimientos, fechas de alta ni permisos individuales de Django admin.
+
+1. Cerrar INICIAR_LECTURAS_RENDER.bat y no modificar usuarios durante el cambio.
+2. Subir preparar_postgres.py, sus pruebas y render.yaml a GitHub.
+3. En el servicio WEB de Render, Environment > Secret Files, crear:
+   Nombre: usuarios-render.json
+   Contenido: copia completa del archivo local
+   .migration-backups/usuarios-render.json
+   Elegir Save only si esta disponible para agrupar los cambios.
+4. Agregar o modificar estas variables del servicio WEB:
+   DATABASE_URL = Internal Database URL de la nueva base, sin comillas
+   DJANGO_SETTINGS_MODULE = config.hosted
+   USUARIOS_RESPALDO = /etc/secrets/usuarios-render.json
+   Elegir Save only hasta terminar de configurar el servicio.
+   Conservar DJANGO_SECRET_KEY, ESP32_TOKEN, FIREBASE_PROJECT_ID,
+   GOOGLE_APPLICATION_CREDENTIALS y ambas DEMO_*_PASSWORD.
+   Conservar tambien firebase-admin.json en Secret Files.
+5. En Settings del servicio WEB configurar:
+   Root Directory: django
+   Build Command:
+   pip install -r requirements-hosted.txt && python manage.py collectstatic --noinput
+   Start Command:
+   python manage.py migrate --noinput && python manage.py preparar_postgres && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 60
+6. Guardar y desplegar el ultimo commit. El despliegue crea el esquema de tablas,
+   recupera los perfiles en la base vacia y registra el ESP32 con el token existente.
+   El agua comienza con capacidad 1 L y lectura inicial simulada de 78 %, hasta
+   recibir una medicion real. Petroleo comienza lleno con una recarga registrada.
+   En siguientes arranques se conservan las cuentas, sus cambios y los registros.
+7. Esperar Live y comprobar en logs: Preparacion persistente terminada.
+   Revisar las dos cuentas en la web y en Android. Iniciar sesion nuevamente
+   en Android y verificar Avisos activados en este telefono.
+8. Verificar persistencia con un movimiento de petroleo identificable, reiniciar
+   el servicio WEB desde Render y confirmar que el movimiento sigue existiendo.
+   Este reinicio debe conservar DATABASE_URL y config.hosted.
+9. Cuando el hardware este disponible, reabrir el receptor y comprobar lecturas
+   en web y Android; luego repetir la alerta bajo 30 % con telefono bloqueado.
+
+No cambia la URL publica de Django. No hace falta cambiar el sketch ni recompilar
+la app por esta migracion. No publicar la URL de base ni los archivos privados.
+
+Validacion local: 13 pruebas relacionadas aprobadas, incluida recuperacion de
+perfiles, preservacion de claves cambiadas y rollback ante un token invalido.
+Esas pruebas usan la base de pruebas SQLite. La conexion y migracion real sobre
+PostgreSQL se verifican durante el despliegue; aun no se han ejecutado localmente.
