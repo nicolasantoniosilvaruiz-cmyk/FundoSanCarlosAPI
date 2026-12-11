@@ -1,39 +1,36 @@
 # Lecturas reales de agua con el ESP32
 
-El ESP32 entrega el porcentaje por USB al PC. El receptor conservado en `recibir_esp32.ps1` envía los datos a Django en Render; web y Android consultan esa misma API. No hay cambios de cableado, sketch ni filtro por esta limpieza del repositorio.
+Para el prototipo, el ESP32 envía el porcentaje por su cable USB al PC. El programa del PC lo guarda en el mismo Django que consultan la web y la app. Conserva el cableado actual del HC-SR04. La app puede usar un segundo cable USB con su lanzador de Django.
 
-## Inicio para la demostración
+## Preparación única
 
-1. Comprueba el servicio web y PostgreSQL en Render. Abre **https://fundosancarlosapi.onrender.com** para despertar el servicio si estaba suspendido.
-2. Conecta el ESP32 al PC por un cable USB de datos. Cierra el Monitor Serie, el Serial Plotter y cualquier receptor anterior que use el mismo COM.
-3. Desde la raíz del repositorio, abre **INICIAR_LECTURAS_RENDER.bat**. Comprueba que indique `https://fundosancarlosapi.onrender.com` como servidor. Detecta el puerto o solicita elegirlo si hay varios.
-4. Si hace falta calibrar, deja el recipiente vacío y pulsa **V**. Espera la confirmación; llena con **1 litro** y pulsa **L**. Mantén firme el sensor, con distancia suficiente respecto del agua en el nivel máximo.
-5. Espera **Guardada en Django**. Retira agua con la manguera y compara el porcentaje en la web pública y Android. Pulsa **Q** para salir del receptor.
+1. Si tu sketch ya imprime `Distancia: … cm | Nivel: … %` en el Monitor Serie a 115200, puedes conservarlo. Si necesitas volver a cargarlo, abre **NivelAgua.ino** en Arduino IDE, selecciona **DOIT ESP32 DEVKIT V1** y el puerto que aparece al conectar la placa.
+2. Abre PowerShell en la carpeta **FundoSanCarlos**. Registra el ESP32 como dispositivo físico. Guarda el token en privado. Volver a ejecutar el comando genera otro token y el anterior deja de funcionar.
 
-El PC debe permanecer encendido, con internet, el ESP32 por USB y la ventana del receptor abierta. El teléfono necesita internet; puede utilizar otra red. No hace falta iniciar Django localmente, abrir Android Studio ni ejecutar Cloudflare.
+   ```powershell
+   .\.venv\Scripts\python.exe manage.py configurar_agua --codigo agua-esp32 --real
+   ```
 
-## Token y código conservados
+## Ensayo y presentación
 
-El receptor lee el archivo privado `.esp32-render-token` de la raíz. Su valor debe coincidir con `ESP32_TOKEN` en Render. **GENERAR_TOKEN_RENDER.bat** crea ese archivo si falta o copia el existente al portapapeles. Si se renueva, también se debe actualizar Render; no renueves un token operativo antes de presentar.
+1. Conecta el ESP32 al PC. Si vas a usar Android por USB, conecta también el teléfono y arranca Django con **iniciar_demo_usb.bat** de FundoSanCarlosAndroid. Si solo vas a probar la web, usa **iniciar.bat** de FundoSanCarlos. Mantén Django abierto en el puerto 8000.
+2. Cierra el Monitor Serie de Arduino IDE y detén el script de lecturas simuladas si lo habías iniciado.
+3. Abre **iniciar_lecturas_esp32.bat** de esta carpeta. Elige el COM del ESP32 y pega el token de `agua-esp32`. El token se oculta al escribirlo.
+4. Si la placa perdió la calibración al reiniciarse, deja el recipiente vacío y pulsa **V** en la ventana del receptor. Cuando confirme el vacío, agrega **1 litro** y pulsa **L**. El frente del sensor debe quedar a **5 cm o más** del agua al llenar, y debes mantener el sensor inmóvil durante la prueba.
+5. Espera **Guardada en Django**. Saca agua con la manguera y verifica que baja el porcentaje en **http://127.0.0.1:8000/agua/** y en Android. El receptor envía una lectura aproximadamente cada 2 segundos y Android consulta el nivel cada 2 segundos mientras el panel está visible. Pulsa **Q** para cerrar el receptor.
 
-El sketch es `NivelAgua.ino` y necesita `FiltroNivel.h` en la misma carpeta de Arduino. Si ya está cargado y funciona, no es necesario volver a subirlo. Mantiene el formato `Distancia: … cm | Nivel: … %` a 115200 baudios y el filtro de estabilización.
+Django convierte el porcentaje según la capacidad del estanque. Para esta demostración la capacidad es **1.000 mL**, por lo que **50 % equivale a 500 mL** y un umbral de **30 % equivale a 300 mL**.
 
-El receptor intenta enviar cada 2 segundos, más el tiempo de la petición. Android consulta el panel cada 2 segundos y la web cada 3 segundos. La capacidad representada puede configurarse desde Registro de lecturas; el porcentaje se convierte a volumen según la configuración del servidor. Para representar el recipiente de 1 litro, selecciona 1 L y se muestran mL.
-
-## Aviso de nivel bajo
-
-Con umbral al 30 %, comienza por encima del umbral y confirma el nivel en el teléfono. Comprueba que los avisos estén activados, bloquea el teléfono y retira agua hasta quedar por debajo del 30 %. El servidor usa Firebase para notificar al administrador. Para repetir, recupera primero el nivel. Las instrucciones de Firebase están en [la guía Android](../android/README.md).
-
-## Diagnóstico
+## Si algo falla
 
 | Síntoma | Qué revisar |
 | --- | --- |
-| No aparece el COM | Cable USB de datos y puerto que aparece al conectar el ESP32. |
-| Acceso denegado al COM | Cerrar Monitor Serie, Serial Plotter y otros receptores. |
-| Pendiente de calibrar | V con el recipiente vacío y L con el litro de referencia, esperando cada confirmación. |
-| Sin lectura válida | Posición del sensor, espacio libre, conexiones y montaje original. |
-| Render no confirma la lectura | Internet del PC, acceso a la web pública y disponibilidad del servicio. El receptor reintenta la lectura pendiente con el mismo UUID. |
-| HTTP 401 | Token local coincidente con `ESP32_TOKEN` y dispositivo `agua-esp32` registrado en el servidor. |
-| Porcentaje distinto en el panel | Esperar confirmación, actualizar y comprobar que se consulta la URL pública. |
+| El puerto COM no aparece | Prueba el cable USB de datos y confirma en Arduino IDE qué puerto desaparece al desconectar el ESP32. |
+| Acceso denegado al COM | Cierra el Monitor Serie, el Serial Plotter y cualquier otra ventana que esté leyendo ese puerto. |
+| Aparece «Pendiente: calibra» | Pulsa V con el recipiente vacío y luego L con el litro de referencia. Revisa el mensaje de confirmación de cada paso. |
+| «Sin lectura válida» | Revisa que el sensor apunte hacia abajo y tenga espacio libre. Confirma primero que mide desde Arduino IDE. |
+| Django no confirma la lectura | Abre el panel web en el PC y comprueba que Django siga en el puerto 8000. El receptor reintenta la lectura pendiente con el mismo identificador. |
+| HTTP 401 | Confirma que el token pertenece a `agua-esp32` y al mismo Django que está ejecutándose. |
+| El panel muestra la lectura anterior | Espera la confirmación del receptor y actualiza. Si quedan registros simulados posteriores, detén el simulador y espera una lectura física nueva. |
 
-Tras una interrupción breve se reintenta la lectura pendiente; no se almacenan todas las mediciones generadas durante el corte. Para revisar la web sin el prototipo, usa [LEEME_PROFESOR.txt](../LEEME_PROFESOR.txt).
+Los paneles y las alertas registradas en Django pueden probarse localmente. Para recibir una notificación Android con la pantalla bloqueada, todavía necesitas Firebase configurado e internet en el PC y el teléfono.
