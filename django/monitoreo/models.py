@@ -1,3 +1,4 @@
+# Modelos principales del sistema Fundo San Carlos (compatible con SQLite local y PostgreSQL)
 import uuid
 from decimal import Decimal
 from django.contrib.auth.models import AbstractUser
