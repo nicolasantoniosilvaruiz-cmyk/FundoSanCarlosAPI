@@ -1,4 +1,15 @@
-# QA de San Carlos Android 1.1
+# QA de San Carlos Android
+
+## Versión 1.2 para Render — 10 de diciembre de 2026
+
+- Compilación estándar `:app:assembleDebug` completada con Gradle 8.13.
+- URL HTTPS de Render incluida por defecto. Una sesión de otro servidor se limpia al actualizar y se solicita iniciar sesión.
+- API pública comprobada: salud, inicio de sesión de administrador, panel y cierre de sesión respondieron HTTP 200. El panel informó agua al 100 % con lectura real (`simulada: false`) durante la comprobación.
+- Se conserva la consulta del panel cada 2 segundos mientras está visible. El tiempo de red se suma al intervalo.
+- Pendiente: instalación en teléfono, comparación visual con la web y prueba usando datos móviles. No había un teléfono conectado por ADB durante la verificación.
+- Pendiente: configurar Firebase en Render y verificar la notificación con pantalla bloqueada.
+
+## Verificación histórica de la versión 1.1
 
 | Prueba | Resultado |
 | --- | --- |

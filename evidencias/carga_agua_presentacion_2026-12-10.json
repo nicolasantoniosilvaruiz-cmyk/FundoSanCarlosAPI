@@ -1,0 +1,10 @@
+{
+  "tipo": "Carga de datos ficticios para demostracion",
+  "nuevos_registros": 8,
+  "porcentaje_actual": 78.0,
+  "umbral": 30.0,
+  "etiqueta_simulada_visible": false,
+  "filas_panel": 12,
+  "filas_agua_panel": 8,
+  "filas_petroleo_panel": 4
+}

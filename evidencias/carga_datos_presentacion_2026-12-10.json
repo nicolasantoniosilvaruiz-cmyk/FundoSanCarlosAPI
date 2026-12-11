@@ -1,0 +1,27 @@
+{
+  "origen": "https://fundosancarlosapi.onrender.com",
+  "cargado_en": "2026-12-10T22:27:15.867028",
+  "tipo": "Datos ficticios de demostración, fechas reales de carga",
+  "cuentas_totales": 5,
+  "saldo_petroleo": "850.000",
+  "movimientos_visibles": 15,
+  "trabajadores": [
+    {
+      "usuario": "camila.rojas",
+      "retiros": 4,
+      "litros": "85.500"
+    },
+    {
+      "usuario": "diego.soto",
+      "retiros": 4,
+      "litros": "112.000"
+    },
+    {
+      "usuario": "matias.vargas",
+      "retiros": 4,
+      "litros": "125.000"
+    }
+  ],
+  "agua_sin_cambios_durante_la_carga": true,
+  "lecturas_visibles_panel": 12
+}

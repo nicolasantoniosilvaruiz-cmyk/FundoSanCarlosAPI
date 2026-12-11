@@ -47,7 +47,8 @@ final class Api {
         HttpURLConnection connection = (HttpURLConnection) URI.create(origin + "/api/movil/" + endpoint + "/").toURL().openConnection();
         connection.setInstanceFollowRedirects(false);
         connection.setConnectTimeout(6000);
-        connection.setReadTimeout(30000);
+        // Render Free puede necesitar más tiempo al iniciar el servicio.
+        connection.setReadTimeout("ingresar".equals(endpoint) ? 120000 : 30000);
         connection.setRequestProperty("Accept", "application/json");
         if (token != null && !token.isEmpty()) connection.setRequestProperty("Authorization", "Bearer " + token);
         try {
@@ -73,7 +74,7 @@ final class Api {
                 }
                 JSONObject json;
                 try { json = new JSONObject(body.toString(StandardCharsets.UTF_8.name())); }
-                catch (Exception e) { throw new Error(status, "No se recibió una respuesta de San Carlos. Revisa la dirección y que Django esté iniciado."); }
+                catch (Exception e) { throw new Error(status, "No se recibió una respuesta de San Carlos. Comprueba tu conexión a internet y vuelve a intentarlo."); }
                 if (status >= 400) throw new Error(status, json.optString("error", "No se pudo completar la operación."));
                 return json;
             }

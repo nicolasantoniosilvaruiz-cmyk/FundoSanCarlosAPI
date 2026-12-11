@@ -1,0 +1,107 @@
+Ejecucion real de pruebas Django
+Fecha: 2026-12-10T13:10:28.014034-03:00
+Directorio: C:\Users\Merce\Documents\Codex\FundoSanCarlosRepositorio\django
+Comando: .venv\Scripts\python.exe manage.py test -v 2 --noinput
+Version: copia local de trabajo, incluye cambios aun no publicados.
+
+Creating test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+
+Found 55 test(s).
+Operations to perform:
+  Synchronize unmigrated apps: messages, staticfiles
+  Apply all migrations: admin, auth, contenttypes, monitoreo, sessions
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0001_initial... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying monitoreo.0001_initial... OK
+  Applying admin.0001_initial... OK
+  Applying admin.0002_logentry_remove_auto_add... OK
+  Applying admin.0003_logentry_add_action_flag_choices... OK
+  Applying monitoreo.0002_alerta_push_aceptadas_alerta_push_evaluada_en_and_more... OK
+  Applying monitoreo.0003_suscripcionpush_origen... OK
+  Applying monitoreo.0004_alerta_fcm_aceptadas_alerta_fcm_evaluada_en_and_more... OK
+  Applying monitoreo.0005_empleados_petroleo... OK
+  Applying monitoreo.0006_capacidad_visual... OK
+  Applying sessions.0001_initial...test_agua_sin_lecturas_y_trabajador_sin_push (monitoreo.test_agua.AguaTests.test_agua_sin_lecturas_y_trabajador_sin_push) ... C:\Users\Merce\Documents\Codex\FundoSanCarlosRepositorio\django\.venv\Lib\site-packages\django\core\handlers\base.py:61: UserWarning: No directory at: C:\Users\Merce\Documents\Codex\FundoSanCarlosRepositorio\django\staticfiles\
+  mw_instance = middleware(adapted_handler)
+ok
+test_ciclo_agua_notifica_solo_al_cruzar (monitoreo.test_agua.AguaTests.test_ciclo_agua_notifica_solo_al_cruzar) ... ok
+test_envio_cifrado_solo_al_origen_activo (monitoreo.test_agua.AguaTests.test_envio_cifrado_solo_al_origen_activo) ... ok
+test_lectura_atrasada_no_altera_nivel_ni_alerta (monitoreo.test_agua.AguaTests.test_lectura_atrasada_no_altera_nivel_ni_alerta) ... ok
+test_lectura_invalida_y_fecha_sin_zona (monitoreo.test_agua.AguaTests.test_lectura_invalida_y_fecha_sin_zona) ... ok
+test_registro_y_baja_con_csrf (monitoreo.test_agua.AguaTests.test_registro_y_baja_con_csrf) ... ok
+test_reintentos_y_conflicto_uuid (monitoreo.test_agua.AguaTests.test_reintentos_y_conflicto_uuid) ... ok
+test_service_worker_y_manifiesto (monitoreo.test_agua.AguaTests.test_service_worker_y_manifiesto) ... ok
+test_token_obligatorio_incluso_con_sesion_admin (monitoreo.test_agua.AguaTests.test_token_obligatorio_incluso_con_sesion_admin) ... ok
+test_conversion_conserva_porcentajes_y_muestra_mililitros (monitoreo.test_agua_demo.AguaDemoTests.test_conversion_conserva_porcentajes_y_muestra_mililitros) ... ok
+test_demo_accepts_passwords_related_to_account_names (monitoreo.test_demo_sqlite.DemoSQLiteTests.test_demo_accepts_passwords_related_to_account_names) ... ok
+test_replaces_fixture_passwords_without_resetting_data (monitoreo.test_demo_sqlite.DemoSQLiteTests.test_replaces_fixture_passwords_without_resetting_data) ... ok
+test_sqlite_and_both_https_origins (monitoreo.test_demo_sqlite.DemoSQLiteTests.test_sqlite_and_both_https_origins) ... ok
+test_acceso_trabajador_y_desactivacion_revocan_sesiones (monitoreo.test_gestion_final.GestionFinalTests.test_acceso_trabajador_y_desactivacion_revocan_sesiones) ... ok
+test_admin_no_puede_quitar_su_propio_acceso (monitoreo.test_gestion_final.GestionFinalTests.test_admin_no_puede_quitar_su_propio_acceso) ... ok
+test_cambio_clave_android_conserva_sesion_actual_y_revoca_otra (monitoreo.test_gestion_final.GestionFinalTests.test_cambio_clave_android_conserva_sesion_actual_y_revoca_otra) ... ok
+test_cambio_clave_web_conserva_sesion_y_rechaza_anterior (monitoreo.test_gestion_final.GestionFinalTests.test_cambio_clave_web_conserva_sesion_y_rechaza_anterior) ... ok
+test_capacidad_visual_conserva_medicion_porcentaje_y_alertas (monitoreo.test_gestion_final.GestionFinalTests.test_capacidad_visual_conserva_medicion_porcentaje_y_alertas) ... ok
+test_capacidad_visual_web_permisos_validacion_y_regreso_a_mililitros (monitoreo.test_gestion_final.GestionFinalTests.test_capacidad_visual_web_permisos_validacion_y_regreso_a_mililitros) ... ok
+test_creacion_edicion_consulta_y_desactivacion (monitoreo.test_gestion_final.GestionFinalTests.test_creacion_edicion_consulta_y_desactivacion) ... ok
+test_decimales_y_control_de_concurrencia (monitoreo.test_gestion_final.GestionFinalTests.test_decimales_y_control_de_concurrencia) ... ok
+test_ficha_empleado_cuenta_retiros_y_excluye_recargas_y_duplicados (monitoreo.test_gestion_final.GestionFinalTests.test_ficha_empleado_cuenta_retiros_y_excluye_recargas_y_duplicados) ... ok
+test_movimiento_web_se_refleja_en_api_y_viceversa (monitoreo.test_gestion_final.GestionFinalTests.test_movimiento_web_se_refleja_en_api_y_viceversa) ... ok
+test_recarga_solo_admin_y_historial_propio (monitoreo.test_gestion_final.GestionFinalTests.test_recarga_solo_admin_y_historial_propio) ... ok
+test_resta_invalida_y_limites_no_cambian_saldo (monitoreo.test_gestion_final.GestionFinalTests.test_resta_invalida_y_limites_no_cambian_saldo) ... ok
+test_retiro_manual_arbitrario_y_reintento (monitoreo.test_gestion_final.GestionFinalTests.test_retiro_manual_arbitrario_y_reintento) ... ok
+test_uuid_no_se_puede_reutilizar_con_otro_actor_o_datos (monitoreo.test_gestion_final.GestionFinalTests.test_uuid_no_se_puede_reutilizar_con_otro_actor_o_datos) ... ok
+test_vistas_web_y_csrf (monitoreo.test_gestion_final.GestionFinalTests.test_vistas_web_y_csrf) ... ok
+test_demo_requires_new_passwords_and_is_repeatable (monitoreo.test_hosted.HostedTests.test_demo_requires_new_passwords_and_is_repeatable) ... ok
+test_health_does_not_require_login (monitoreo.test_hosted.HostedTests.test_health_does_not_require_login) ... ok
+test_hosted_configuration_uses_tls_and_postgres (monitoreo.test_hosted.HostedTests.test_hosted_configuration_uses_tls_and_postgres) ... ok
+test_hosted_mode_rejects_http (monitoreo.test_hosted.HostedTests.test_hosted_mode_rejects_http) ... ok
+test_fcm_usa_alerta_confirmada_y_registra_envio (monitoreo.test_movil.MovilTests.test_fcm_usa_alerta_confirmada_y_registra_envio) ... ok
+test_logout_revoca_token_y_cambio_de_clave_revoca_otros (monitoreo.test_movil.MovilTests.test_logout_revoca_token_y_cambio_de_clave_revoca_otros) ... ok
+test_movil_y_web_comparten_umbral_lecturas_y_alerta (monitoreo.test_movil.MovilTests.test_movil_y_web_comparten_umbral_lecturas_y_alerta) ... ok
+test_permisos_de_trabajador_y_sesion_bearer (monitoreo.test_movil.MovilTests.test_permisos_de_trabajador_y_sesion_bearer) ... ok
+test_vincular_y_quitar_un_telefono (monitoreo.test_movil.MovilTests.test_vincular_y_quitar_un_telefono) ... ok
+test_device_repeatable_and_reading_uses_existing_capacity (monitoreo.test_render_esp32.RenderESP32Tests.test_device_repeatable_and_reading_uses_existing_capacity) ... ok
+test_invalid_token_fails_without_partial_changes (monitoreo.test_render_esp32.RenderESP32Tests.test_invalid_token_fails_without_partial_changes) ... ok
+test_missing_token_preserves_local_device (monitoreo.test_render_esp32.RenderESP32Tests.test_missing_token_preserves_local_device) ... ok
+test_api_capacity_timestamp_and_staleness (monitoreo.tests.MonitoreoTests.test_api_capacity_timestamp_and_staleness) ... ok
+test_both_roles_can_login (monitoreo.tests.MonitoreoTests.test_both_roles_can_login) ... ok
+test_conversion_and_alert_lifecycle (monitoreo.tests.MonitoreoTests.test_conversion_and_alert_lifecycle) ... ok
+test_demo_command_does_not_destroy_data (monitoreo.tests.MonitoreoTests.test_demo_command_does_not_destroy_data) ... ok
+test_fuel_has_no_water_alert (monitoreo.tests.MonitoreoTests.test_fuel_has_no_water_alert) ... ok
+test_invalid_threshold_rejected (monitoreo.tests.MonitoreoTests.test_invalid_threshold_rejected) ... ok
+test_logout_is_post_only (monitoreo.tests.MonitoreoTests.test_logout_is_post_only) ... ok
+test_post_requires_csrf (monitoreo.tests.MonitoreoTests.test_post_requires_csrf) ... ok
+test_requires_login (monitoreo.tests.MonitoreoTests.test_requires_login) ... ok
+test_simulator_invalid_input_never_writes (monitoreo.tests.MonitoreoTests.test_simulator_invalid_input_never_writes) ... ok
+test_simulator_saves_then_redirects (monitoreo.tests.MonitoreoTests.test_simulator_saves_then_redirects) ... ok
+test_valid_threshold_persisted (monitoreo.tests.MonitoreoTests.test_valid_threshold_persisted) ... ok
+test_worker_cannot_access_or_change_admin_views (monitoreo.tests.MonitoreoTests.test_worker_cannot_access_or_change_admin_views) ... ok
+test_worker_panel_has_no_admin_controls (monitoreo.tests.MonitoreoTests.test_worker_panel_has_no_admin_controls) ... ok
+test_wrong_password (monitoreo.tests.MonitoreoTests.test_wrong_password) ... ok
+
+----------------------------------------------------------------------
+Ran 55 tests in 21.452s
+
+OK
+Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+
+ OK
+System check identified no issues (0 silenced).
+
+Codigo de salida: 0

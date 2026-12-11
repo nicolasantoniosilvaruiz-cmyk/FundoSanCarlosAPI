@@ -1,4 +1,5 @@
 #include <Arduino.h>
+#include "FiltroNivel.h"
 
 #if defined(ARDUINO_ARCH_ESP32)
 constexpr uint8_t TRIG = 18;
@@ -11,6 +12,7 @@ constexpr uint8_t ECHO = 10;  // Conexion directa solo si la placa usa logica de
 // Opcional: reemplaza estos ceros por las distancias calibradas para no repetir V y L.
 float vacio = 0.0f;
 float lleno = 0.0f;
+FiltroNivel filtroNivel;
 
 float medirCm() {
   float muestras[7];
@@ -24,20 +26,21 @@ float medirCm() {
     const unsigned long eco = pulseIn(ECHO, HIGH, 30000UL);
     const float cm = eco * 0.01715f;
     if (cm >= 2.0f && cm <= 400.0f) muestras[n++] = cm;
-    delay(65);
+    delay(100);
   }
   if (n < 5) return -1.0f;
-  for (uint8_t i = 1; i < n; i++) {
-    const float valor = muestras[i];
-    uint8_t j = i;
-    while (j > 0 && muestras[j - 1] > valor) {
-      muestras[j] = muestras[j - 1];
-      j--;
-    }
-    muestras[j] = valor;
+  return mediana(muestras, n);
+}
+
+float medirReferenciaCm() {
+  float referencias[5];
+  uint8_t validas = 0;
+  for (uint8_t i = 0; i < 5; i++) {
+    const float distancia = medirCm();
+    if (distancia >= 0.0f) referencias[validas++] = distancia;
   }
-  if (n % 2 == 0) return (muestras[n / 2 - 1] + muestras[n / 2]) / 2.0f;
-  return muestras[n / 2];
+  if (validas < 3) return -1.0f;
+  return mediana(referencias, validas);
 }
 
 void setup() {
@@ -55,12 +58,16 @@ void loop() {
     if (c == 'v' || c == 'V' || c == 'l' || c == 'L') comando = c;
   }
 
-  const float distancia = medirCm();
+  const bool calibrar = comando == 'v' || comando == 'V' || comando == 'l' || comando == 'L';
+  if (calibrar) Serial.println(F("Calibrando: mantenga el agua quieta unos segundos."));
+  const float distancia = calibrar ? medirReferenciaCm() : medirCm();
   if (distancia < 0.0f) {
     Serial.println(F("Sin lectura valida. Revisa conexion y orientacion."));
   } else {
     if (comando == 'v' || comando == 'V') {
       vacio = distancia;
+      lleno = 0.0f;
+      filtroNivel.reiniciar(0.0f);
       Serial.print(F("Vacio guardado: "));
       Serial.println(vacio, 2);
     } else if (comando == 'l' || comando == 'L') {
@@ -68,6 +75,7 @@ void loop() {
         Serial.println(F("No se guardo lleno: primero envia V y deja al menos 5 cm libres sobre el agua."));
       } else {
         lleno = distancia;
+        filtroNivel.reiniciar(100.0f);
         Serial.print(F("Lleno guardado: "));
         Serial.println(lleno, 2);
       }
@@ -79,7 +87,7 @@ void loop() {
     if (lleno >= 5.0f && vacio - lleno >= 3.0f) {
       const float nivel = constrain(100.0f * (vacio - distancia) / (vacio - lleno), 0.0f, 100.0f);
       Serial.print(F("Nivel: "));
-      Serial.print(nivel, 1);
+      Serial.print(filtroNivel.actualizar(nivel), 1);
       Serial.println(F(" %"));
     } else {
       Serial.println(F("Pendiente: calibra con V y luego L."));

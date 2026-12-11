@@ -1,4 +1,9 @@
-param([string]$Puerto)
+param(
+    [string]$Puerto,
+    [string]$Servidor = 'http://127.0.0.1:8000',
+    [string]$ArchivoToken,
+    [ValidateRange(1, 120)][int]$TimeoutSegundos = 4
+)
 
 $ErrorActionPreference = 'Stop'
 $intervaloLecturaMs = 2000
@@ -20,9 +25,15 @@ function Nueva-Lectura([decimal]$Nivel) {
 }
 
 function Enviar-Lectura([hashtable]$Lectura, [hashtable]$Cabeceras) {
-    Invoke-RestMethod -Uri 'http://127.0.0.1:8000/api/agua/mediciones/' -Method Post `
+    $origen = [uri]$Servidor
+    if (!$origen.IsAbsoluteUri -or $origen.UserInfo -or $origen.Query -or $origen.Fragment -or
+        $origen.AbsolutePath -ne '/' -or
+        ($origen.Scheme -ne 'https' -and !($origen.Scheme -eq 'http' -and $origen.IsLoopback))) {
+        throw 'Usa una URL HTTPS del servidor sin rutas, o el servidor local http://127.0.0.1:8000.'
+    }
+    Invoke-RestMethod -Uri ($Servidor.TrimEnd('/') + '/api/agua/mediciones/') -Method Post `
         -Headers $Cabeceras -ContentType 'application/json' -Body (ConvertTo-Json -Compress -InputObject $Lectura) `
-        -TimeoutSec 4 -MaximumRedirection 0
+        -TimeoutSec $TimeoutSegundos -MaximumRedirection 0
 }
 
 function Iniciar-Lecturas([string]$Puerto) {
@@ -38,10 +49,17 @@ function Iniciar-Lecturas([string]$Puerto) {
     }
     if ($Puerto -notin $puertos) { throw "El puerto $Puerto no esta disponible." }
 
-    $secreto = Read-Host 'Pega el token de agua-esp32' -AsSecureString
-    $puntero = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secreto)
-    try { $token = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($puntero).Trim() }
-    finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($puntero); $secreto.Dispose() }
+    if ($ArchivoToken) {
+        if (!(Test-Path -LiteralPath $ArchivoToken)) {
+            throw 'Falta el archivo del token. Ejecuta GENERAR_TOKEN_RENDER.bat y registra su valor en Render.'
+        }
+        $token = [IO.File]::ReadAllText($ArchivoToken).Trim()
+    } else {
+        $secreto = Read-Host 'Pega el token de agua-esp32' -AsSecureString
+        $puntero = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secreto)
+        try { $token = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($puntero).Trim() }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($puntero); $secreto.Dispose() }
+    }
     if ($token -cnotmatch '^[A-Za-z0-9_-]{43}$') { throw 'El token debe tener 43 caracteres. Copia solo el valor.' }
     $cabeceras = @{ Authorization = "Bearer $token"; 'X-Dispositivo' = 'agua-esp32' }
 
@@ -59,6 +77,7 @@ function Iniciar-Lecturas([string]$Puerto) {
         try { $serial.Open() }
         catch { throw "No pude abrir $Puerto. Cierra el Monitor Serie de Arduino IDE y comprueba el cable. $($_.Exception.Message)" }
         Write-Host "Leyendo $Puerto a 115200. V = vacio, L = lleno, Q = salir."
+        Write-Host "Servidor de destino: $Servidor"
         while ($true) {
             if ([Console]::KeyAvailable) {
                 $tecla = [Console]::ReadKey($true).Key
@@ -93,7 +112,7 @@ function Iniciar-Lecturas([string]$Puerto) {
                 if ($http -and [int]$http.StatusCode -in 400, 401, 403, 404, 405, 409) {
                     throw "Django devolvio HTTP $([int]$http.StatusCode). Revisa el registro del dispositivo, el token y el servidor."
                 }
-                Write-Host 'Django no confirmo la lectura. Verifica que el servidor siga abierto. Se reintentara la misma lectura.'
+                Write-Host 'Django no confirmo la lectura. Revisa internet y la disponibilidad del servidor. Se reintentara la misma lectura.'
             }
             $siguienteEnvio = $cronometro.ElapsedMilliseconds + $intervaloLecturaMs
         }
